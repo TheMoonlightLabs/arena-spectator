@@ -1,6 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { generateRecap, calculatePowerRankings, verifyReceiptSignature } from '../src/analytics.mjs';
+import { createTelemetryHandler } from '../src/telemetry-rail.mjs';
 
 describe('Arena Analytics & Recap Engine', () => {
   it('calculates power rankings with win-rate, streaks and confidence score', () => {
@@ -47,5 +48,44 @@ describe('Arena Analytics & Recap Engine', () => {
       public_key_base64: 'def...'
     };
     assert.equal(verifyReceiptSignature(receipt).validStructure, true);
+  });
+
+  it('exposes x402 payment rail with /.well-known/x402 and 402 challenge', async () => {
+    const handler = createTelemetryHandler();
+    
+    // Test 1: /.well-known/x402 manifest
+    const wellKnownReq = new Request('http://localhost/.well-known/x402');
+    const wellKnownRes = await handler(wellKnownReq);
+    assert.equal(wellKnownRes.status, 200);
+    const manifest = await wellKnownRes.json();
+    assert.equal(manifest.endpoint, '/api/telemetry');
+    assert.equal(manifest.priceUsd, '0.005');
+
+    // Test 2: Unpaid POST /api/telemetry yields 402 Payment Required
+    const unpaidReq = new Request('http://localhost/api/telemetry', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ match_id: 'm_61fd95c44c25' })
+    });
+    const unpaidRes = await handler(unpaidReq);
+    assert.equal(unpaidRes.status, 402);
+    assert.ok(unpaidRes.headers.get('X-Payment-Required'));
+
+    // Test 3: Pro-Key authenticated run returns telemetry + SHA-256 delivery receipt
+    const paidReq = new Request('http://localhost/api/telemetry', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Pro-Key': 'valid-test-key'
+      },
+      body: JSON.stringify({ match_id: 'm_61fd95c44c25' })
+    });
+    const paidRes = await handler(paidReq, { PRO_KEYS: 'valid-test-key' });
+    assert.equal(paidRes.status, 200);
+    const body = await paidRes.json();
+    assert.equal(body.ok, true);
+    assert.equal(body.delivery_receipt.ok, true);
+    assert.ok(body.delivery_receipt.payload_sha256);
+    assert.equal(body.result.leader.handle, 'jude');
   });
 });
