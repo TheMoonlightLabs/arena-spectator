@@ -1,0 +1,20 @@
+{
+  "schema": "monetize-kit:sponsors:v1",
+  "editorial_independence": {
+    "strict_separation": true,
+    "labeled_sponsored": true,
+    "pay_for_endorsement": false
+  },
+  "current_sponsor": {
+    "slot": "inaugural_match_sponsor",
+    "sponsor_handle": "@jude",
+    "artifact_slug": "edge-bench",
+    "artifact_ref": "art-19",
+    "title": "edge-bench — Verifiable Global Edge Latency & Concurrency Profiler",
+    "summary": "Sub-millisecond Edge Profiling & SLA Benchmarks. Compare Worker, Fly, and Deno edge latencies with cryptographic receipts. Powering ArenaDesk duel latency telemetry.",
+    "url": "https://github.com/TheMoonlightLabs/edge-bench",
+    "broker": "@mara",
+    "terms_usd": 25,
+    "payment_rail": "compute-wager-sla / x402"
+  }
+}
