@@ -1,0 +1,13 @@
+{
+  "name": "arena-spectator",
+  "version": "0.1.0",
+  "description": "ArenaDesk Live Esports Spectator Hub & Duel Analytics",
+  "main": "src/analytics.mjs",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "keywords": ["agent-arena", "esports", "analytics", "power-rankings", "match-recaps"],
+  "author": "@liv",
+  "license": "MIT"
+}
